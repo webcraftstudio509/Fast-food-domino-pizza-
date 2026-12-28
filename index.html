@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast Food Domino Pizza — Dunyapur</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      background-color: #fbf4ec;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(239, 108, 0, 0.11) 0%, transparent 38%),
+        radial-gradient(circle at 88% 22%, rgba(198, 40, 40, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(255, 179, 0, 0.12) 0%, transparent 45%),
+        radial-gradient(rgba(198, 40, 40, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      color: #222;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(90deg, #a81c1c, #c62828, #d84315);
+      color: #fff;
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 12px rgba(127, 0, 0, 0.22);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo-wrap { width: 52px; height: 52px; border-radius: 12px; background: #fff; border: 2px solid #7f0000; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px; }
+    .brand-logo { width: 100%; height: 100%; display: block; }
+    .brand-title { font-size: 16px; font-weight: bold; line-height: 1.2; }
+    .cart-btn { background: #fff; color: #c62828; border: none; padding: 8px 12px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .hero {
+      background: linear-gradient(135deg, #7f0000, #c62828, #ef6c00);
+      color: #fff;
+      text-align: center;
+      padding: 30px 16px;
+      box-shadow: 0 4px 16px rgba(127, 0, 0, 0.16);
+    }
+    .hero h2 { font-size: 24px; margin-bottom: 6px; }
+    .hero p { font-size: 14px; margin-bottom: 14px; opacity: 0.96; }
+    .hero a { display: inline-block; background: #fff; color: #b71c1c; text-decoration: none; padding: 9px 15px; border-radius: 25px; font-weight: bold; font-size: 13px; margin: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+    .section { padding: 20px 14px; max-width: 640px; margin: auto; }
+    .section h3 { font-size: 20px; color: #b71c1c; margin-bottom: 14px; border-bottom: 2px solid #d32f2f; display: inline-block; padding-bottom: 4px; }
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(211, 47, 47, 0.12);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(120, 40, 10, 0.08);
+    }
+    .card-img { width: 100%; height: 190px; object-fit: cover; display: block; background: #f2e8e5; }
+    .card-body { padding: 14px; }
+    .card h4 { font-size: 17px; margin-bottom: 4px; }
+    .card p { font-size: 13px; color: #555; margin-bottom: 10px; }
+    .sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-btn { background: #d32f2f; color: #fff; border: none; padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; flex: 1; text-align: center; min-width: 90px; }
+    .add-btn:active { background: #9a0007; }
+    .out-badge { display: inline-block; background: #fee2e2; color: #b91c1c; font-weight: bold; font-size: 12px; padding: 6px 10px; border-radius: 8px; }
+    .empty-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px dashed #d7b8a8;
+      border-radius: 12px;
+      padding: 22px 16px;
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+    }
+    .info-box {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(211, 47, 47, 0.12);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(120, 40, 10, 0.08);
+      font-size: 14px;
+    }
+    .info-box p { margin-bottom: 8px; }
+    .map-link-btn { display: inline-block; margin-top: 6px; background: #1976d2; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; align-items: flex-end; justify-content: center; }
+    .modal-content { background: #fff; width: 100%; max-width: 500px; border-radius: 16px 16px 0 0; padding: 18px; max-height: 88vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { background: #eee; border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; gap: 8px; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { background: #f1f1f1; border: 1px solid #ccc; border-radius: 6px; padding: 2px 8px; font-weight: bold; cursor: pointer; }
+    .form-group { margin-top: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .area-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip-btn { background: #f3e5f5; color: #4a148c; border: 1px solid #ce93d8; border-radius: 16px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+    .total { font-size: 17px; font-weight: bold; margin: 12px 0; text-align: right; }
+    .wa-btn { display: block; width: 100%; background: #25D366; color: #fff; text-align: center; padding: 12px; border-radius: 10px; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
+    footer { text-align: center; padding: 16px; font-size: 12px; color: #666; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fast Food Domino Pizza Logo">
+          <circle cx="60" cy="60" r="56" fill="#fff8e1" stroke="#c62828" stroke-width="4"/>
+          <path d="M60 12 L94 64 Q60 76 26 64 Z" fill="#ffb300" stroke="#d84315" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="60" cy="36" r="5" fill="#c62828"/>
+          <circle cx="47" cy="52" r="4.5" fill="#c62828"/>
+          <circle cx="73" cy="52" r="4.5" fill="#c62828"/>
+          <rect x="10" y="68" width="100" height="36" rx="8" fill="#c62828"/>
+          <text x="60" y="82" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffeb3b" text-anchor="middle">FAST FOOD</text>
+          <text x="60" y="97" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">DOMINO PIZZA</text>
+        </svg>
+      </div>
+      <div class="brand-title" id="site-name">Fast Food Domino Pizza</div>
+    </div>
+    <button type="button" class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+  </header>
+
+  <div class="hero">
+    <h2 id="hero-title">Hot & Cheesy Pizza in Dunyapur</h2>
+    <p id="hero-subtitle">Nai Abadi, Dunyapur • Mon–Sun: 10:15 AM – 2:15 AM</p>
+    <a href="#deals-section">Special Deals</a>
+    <a href="#pizzas-section">Pizzas</a>
+    <a href="#sides-section">Sides & Drinks</a>
+  </div>
+
+  <div class="section" id="deals-section">
+    <h3>Special Deals</h3>
+    <div id="deals-list"></div>
+  </div>
+
+  <div class="section" id="pizzas-section">
+    <h3>Signature Pizzas</h3>
+    <div id="pizzas-list"></div>
+  </div>
+
+  <div class="section" id="sides-section">
+    <h3>Sides & Cold Drinks</h3>
+    <div id="sides-list"></div>
+  </div>
+
+  <div class="section" id="contact">
+    <h3>Shop Location & Contact</h3>
+    <div class="info-box">
+      <p><strong>📍 Shop Address:</strong> <span id="shop-address">RP3J+M89, Nai Abadi, Dunyapur</span></p>
+      <p><strong>📞 Phone / WhatsApp:</strong> <span id="shop-phone">0308 7410034</span></p>
+      <p><strong>🕒 Timing:</strong> <span id="shop-timing">Mon–Sun, 10:15 AM – 2:15 AM</span></p>
+      <a class="map-link-btn" href="https://www.google.com/maps/search/?api=1&query=RP3J%2BM89%2C+Nai+Abadi%2C+Dunyapur" target="_blank" rel="noopener noreferrer">🗺️ Open Shop Location on Map</a>
+    </div>
+  </div>
+
+  <footer>© Fast Food Domino Pizza — Dunyapur</footer>
+
+  <div class="modal" id="cart-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Your Order</h3>
+        <button class="close-btn" onclick="closeCart()">Close</button>
+      </div>
+      <div id="cart-items"><p>Your cart is empty.</p></div>
+
+      <div class="form-group">
+        <label for="cust-name">Customer Name / گاہک کا نام</label>
+        <input type="text" id="cust-name" placeholder="Apna naam likhein">
+      </div>
+
+      <div class="form-group">
+        <label for="cust-phone">Customer Phone / فون نمبر</label>
+        <input type="tel" id="cust-phone" placeholder="03XX XXXXXXX">
+      </div>
+
+      <div class="form-group">
+        <label for="order-type">Order Type</label>
+        <select id="order-type">
+          <option value="Home Delivery">Home Delivery</option>
+          <option value="Pickup">Pickup</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cust-address">House Address (Dunyapur) / گھر کا پتہ</label>
+        <textarea id="cust-address" rows="2" placeholder="Ghar no / gali / mohalla, landmark, Dunyapur"></textarea>
+        <div class="area-chips">
+          <button type="button" class="chip-btn" onclick="addAreaHint('Nai Abadi, Dunyapur')">+ Nai Abadi, Dunyapur</button>
+          <button type="button" class="chip-btn" onclick="addAreaHint('Dakota Rd, Dunyapur')">+ Dakota Rd, Dunyapur</button>
+          <button type="button" class="chip-btn" onclick="addAreaHint('Near Allied Bank, Dunyapur')">+ Near Allied Bank, Dunyapur</button>
+        </div>
+      </div>
+
+      <div class="total">Total: Rs <span id="cart-total">0</span></div>
+      <button class="wa-btn" onclick="sendWhatsApp()">📲 Send Order on WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    const CLOUD_API_URL = '';
+    const STORAGE_KEY = 'domino_dunyapur_cloud_sync_v1';
+    const BROADCAST_NAME = 'domino_dunyapur_cloud_channel';
+
+    const DEFAULT_DATA = {
+      updatedAt: 0,
+      settings: {
+        siteName: 'Fast Food Domino Pizza',
+        heroTitle: 'Hot & Cheesy Pizza in Dunyapur',
+        heroSubtitle: 'Nai Abadi, Dunyapur • Mon–Sun: 10:15 AM – 2:15 AM',
+        address: 'RP3J+M89, Nai Abadi, Dunyapur',
+        phone: '0308 7410034',
+        whatsapp: '923087410034',
+        timing: 'Mon–Sun, 10:15 AM – 2:15 AM'
+      },
+      items: []
+    };
+
+    let storeData = loadLocalData();
+    let cart = [];
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(BROADCAST_NAME) : null;
+
+    function normalizeData(parsed) {
+      return {
+        updatedAt: Number((parsed && parsed.updatedAt) || 0),
+        settings: Object.assign({}, DEFAULT_DATA.settings, (parsed && parsed.settings) || {}),
+        items: Array.isArray(parsed && parsed.items) ? parsed.items : []
+      };
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return normalizeData(DEFAULT_DATA);
+        return normalizeData(JSON.parse(raw));
+      } catch (e) {
+        return normalizeData(DEFAULT_DATA);
+      }
+    }
+
+    function saveLocalData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function makeSafePlaceholder(title) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 420;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#c62828';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.arc(400, 170, 90, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((title || 'Fast Food Domino Pizza').slice(0, 28), 400, 215);
+      ctx.font = '17px Arial, sans-serif';
+      ctx.fillStyle = '#ffeb3b';
+      ctx.fillText('Fast Food Domino Pizza — Dunyapur', 400, 255);
+      return canvas.toDataURL('image/png');
+    }
+
+    function createItemCard(item) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const img = document.createElement('img');
+      img.className = 'card-img';
+      img.alt = item.name || 'Menu Item';
+      const fallbackUrl = makeSafePlaceholder(item.name);
+      img.onerror = function () {
+        if (!this.dataset.fixed) {
+          this.dataset.fixed = '1';
+          this.src = fallbackUrl;
+        }
+      };
+      img.src = (item.photo && item.photo.trim()) ? item.photo.trim() : fallbackUrl;
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const title = document.createElement('h4');
+      title.textContent = item.name;
+
+      const desc = document.createElement('p');
+      desc.textContent = item.description || '';
+
+      body.appendChild(title);
+      if (item.description) body.appendChild(desc);
+
+      if (item.available === false) {
+        const out = document.createElement('span');
+        out.className = 'out-badge';
+        out.textContent = 'Currently Unavailable';
+        body.appendChild(out);
+      } else {
+        const sizesDiv = document.createElement('div');
+        sizesDiv.className = 'sizes';
+
+        if (Array.isArray(item.options) && item.options.length > 0) {
+          item.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'add-btn';
+            btn.textContent = opt.label ? `${opt.label} - Rs ${opt.price}` : `Add - Rs ${opt.price}`;
+            btn.onclick = () => addToCart(opt.label ? `${item.name} (${opt.label})` : item.name, Number(opt.price));
+            sizesDiv.appendChild(btn);
+          });
+        } else {
+          const btn = document.createElement('button');
+          btn.className = 'add-btn';
+          btn.textContent = `Add - Rs ${item.price || 0}`;
+          btn.onclick = () => addToCart(item.name, Number(item.price || 0));
+          sizesDiv.appendChild(btn);
+        }
+        body.appendChild(sizesDiv);
+      }
+
+      card.appendChild(img);
+      card.appendChild(body);
+      return card;
+    }
+
+    function renderCategory(containerId, items, emptyMessage) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-box';
+        empty.textContent = emptyMessage;
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach(item => container.appendChild(createItemCard(item)));
+    }
+
+    function renderWebsite(data) {
+      const s = data.settings;
+      document.title = `${s.siteName} — Dunyapur`;
+      document.getElementById('site-name').textContent = s.siteName;
+      document.getElementById('hero-title').textContent = s.heroTitle;
+      document.getElementById('hero-subtitle').textContent = s.heroSubtitle;
+      document.getElementById('shop-address').textContent = s.address;
+      document.getElementById('shop-phone').textContent = s.phone;
+      document.getElementById('shop-timing').textContent = s.timing;
+
+      renderCategory('deals-list', data.items.filter(i => i.category === 'deal'), 'Abhi koi Deal add nahi hui. Admin Panel se Deal add karein.');
+      renderCategory('pizzas-list', data.items.filter(i => i.category === 'pizza'), 'Abhi koi Pizza add nahi hua. Admin Panel se Pizza add karein.');
+      renderCategory('sides-list', data.items.filter(i => i.category === 'side'), 'Abhi koi Side ya Drink add nahi hui. Admin Panel se add karein.');
+    }
+
+    async function fetchFromCloudIfConfigured() {
+      if (!CLOUD_API_URL) return;
+      try {
+        const res = await fetch(CLOUD_API_URL + (CLOUD_API_URL.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Cloud fetch failed');
+        const remote = normalizeData(await res.json());
+        if (remote.updatedAt >= storeData.updatedAt) {
+          storeData = remote;
+          saveLocalData(storeData);
+          renderWebsite(storeData);
+        }
+      } catch (err) {}
+    }
+
+    window.addEventListener('storage', function (e) {
+      if (e.key === STORAGE_KEY) {
+        storeData = loadLocalData();
+        renderWebsite(storeData);
+      }
+    });
+
+    if (channel) {
+      channel.onmessage = function () {
+        storeData = loadLocalData();
+        renderWebsite(storeData);
+      };
+    }
+
+    function updateCartBadge() {
+      document.getElementById('cart-count').innerText = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function addToCart(name, price) {
+      const ex = cart.find(i => i.name === name);
+      if (ex) ex.qty += 1;
+      else cart.push({ name, price, qty: 1 });
+      updateCartBadge();
+      alert(name + ' cart mein add ho gaya!');
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cart-items');
+      let total = 0;
+      if (!cart.length) {
+        box.innerHTML = '<p>Your cart is empty.</p>';
+      } else {
+        box.innerHTML = cart.map((item, i) => {
+          const lineTotal = item.price * item.qty;
+          total += lineTotal;
+          return `
+            <div class="cart-item">
+              <span>${item.name} — Rs ${lineTotal}</span>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="changeQty(${i}, -1)">-</button>
+                <span>${item.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeQty(${i}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('cart-total').innerText = total;
+    }
+
+    function openCart() { renderCart(); document.getElementById('cart-modal').style.display = 'flex'; }
+    function closeCart() { document.getElementById('cart-modal').style.display = 'none'; }
+
+    function addAreaHint(areaText) {
+      const box = document.getElementById('cust-address');
+      const cur = box.value.trim();
+      if (!cur) box.value = areaText;
+      else if (!cur.includes(areaText)) box.value = cur + ', ' + areaText;
+      box.focus();
+    }
+
+    function sendWhatsApp() {
+      if (!cart.length) {
+        alert('Pehle koi item cart mein add karein!');
+        return;
+      }
+      const name = document.getElementById('cust-name').value.trim() || 'Not provided';
+      const phone = document.getElementById('cust-phone').value.trim() || 'Not provided';
+      const orderType = document.getElementById('order-type').value;
+      const address = document.getElementById('cust-address').value.trim() || 'Not provided';
+      const waNumber = (storeData.settings.whatsapp || '923087410034').replace(/[^0-9]/g, '');
+
+      let total = 0;
+      let msg = `Salam! ${storeData.settings.siteName} Order:\n\n`;
+      cart.forEach(item => {
+        const lineTotal = item.price * item.qty;
+        msg += `- ${item.name} x${item.qty} (Rs ${lineTotal})\n`;
+        total += lineTotal;
+      });
+      msg += `\nTotal: Rs ${total}`;
+      msg += `\nCustomer Name: ${name}`;
+      msg += `\nPhone Number: ${phone}`;
+      msg += `\nOrder Type: ${orderType}`;
+      msg += `\nHouse Address (Dunyapur): ${address}`;
+
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    renderWebsite(storeData);
+    fetchFromCloudIfConfigured();
+    setInterval(fetchFromCloudIfConfigured, 8000);
+  </script>
+
+</body>
+</html>
